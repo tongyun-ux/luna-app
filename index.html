@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<title>Luna</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/@tabler/icons-webfont/3.31.0/tabler-icons.min.css">
+<style>
+:root {
+  --primary: #00f0ff;
+  --primary-light: #0a2a30;
+  --bg: #0b0e14;
+  --card: #12151f;
+  --text: #e6f7ff;
+  --text-secondary: #7a8aa0;
+  --border: #233044;
+  --teal: #00f0ff; --teal-bg: #0a2a30; --teal-dark: #5dffe8;
+  --coral: #ff5e7e; --coral-bg: #2a0f18; --coral-dark: #ff9bb0;
+  --blue: #00b8ff; --blue-bg: #0a1f33; --blue-dark: #7fd9ff;
+  --gray-bg: #1a1f2e; --gray-dark: #9aa8c0;
+  --pink: #ff2ec4; --pink-bg: #2a0a24; --pink-dark: #ff8de8;
+  --amber-bg: #2e2008; --amber-dark: #ffc94d;
+  --danger-bg: #2a0f18; --danger-dark: #ff5e7e;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+  padding-bottom: 70px;
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  min-height: 100vh;
+}
+h1 { font-size: 22px; font-weight: 500; margin: 0; }
+h2 { font-size: 18px; font-weight: 500; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* header */
+.header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
+.header .date { font-size:13px; color:var(--text-secondary); }
+.stats { font-size:13px; color:var(--text-secondary); margin: 0 0 1rem; }
+
+/* now card */
+.now-card {
+  background: var(--blue-bg);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.now-card .label { font-size:12px; color: var(--blue); margin:0 0 4px; font-weight:500; }
+.now-card .title { font-size:16px; font-weight:500; margin:0 0 4px; color:var(--text); }
+.now-card .sub { font-size:13px; color:var(--text-secondary); margin:0; }
+
+/* timeline */
+.task-row {
+  display:flex; gap:12px; padding:10px 0; align-items:flex-start;
+  border-bottom: 0.5px solid var(--border);
+}
+.task-row.current { background: var(--gray-bg); border-radius:12px; padding:10px 8px; }
+.task-row.cheat { background: var(--amber-bg); border-radius:12px; padding:10px 8px; }
+.task-row .time { width:70px; flex-shrink:0; font-size:12px; color:var(--text-secondary); padding-top:2px; }
+.task-icon {
+  width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:16px;
+}
+.task-icon.teal { background: var(--teal-bg); color: var(--teal-dark); }
+.task-icon.coral { background: var(--coral-bg); color: var(--coral-dark); }
+.task-icon.blue { background: var(--blue-bg); color: var(--blue-dark); }
+.task-icon.gray { background: var(--gray-bg); color: var(--gray-dark); }
+.task-icon.pink { background: var(--pink-bg); color: var(--pink-dark); }
+.task-icon.amber { background: var(--amber-bg); color: var(--amber-dark); }
+.task-body { flex:1; min-width:0; }
+.task-cat { font-size:12px; color:var(--text-secondary); margin:0; }
+.task-title { font-size:14px; font-weight:500; margin:2px 0; }
+.task-title.done { text-decoration: line-through; color: var(--text-secondary); }
+.task-sub { font-size:12px; color:var(--text-secondary); margin:0; }
+.task-check { margin-top:6px; width:18px; height:18px; flex-shrink:0; accent-color: var(--primary); }
+
+/* buttons & inputs */
+button, input, select, textarea {
+  font-family: inherit; font-size: 14px;
+  border: 0.5px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; background: var(--card); color: var(--text);
+}
+button { cursor:pointer; transition: background 0.15s; }
+button:hover { background: var(--gray-bg); }
+button:active { transform: scale(0.98); }
+button.primary { background: var(--primary); color: #001a1e; border-color: var(--primary); font-weight: 500; }
+button.primary:hover { background: #5dffe8; }
+button.full { width:100%; }
+.btn-row { display:flex; gap:8px; }
+
+/* card */
+.card {
+  background: var(--card); border-radius: 12px; border: 0.5px solid var(--border);
+  padding: 1rem 1.25rem; margin-bottom: 1rem;
+}
+.metric-card { background: var(--gray-bg); border-radius:8px; padding:1rem; }
+.metric-label { font-size:13px; color:var(--text-secondary); margin:0 0 4px; }
+.metric-value { font-size:24px; font-weight:500; margin:0; }
+.metric-flag { font-size:11px; padding:2px 6px; border-radius:6px; margin-left:4px; }
+.flag-high { background: var(--danger-bg); color: var(--coral-dark); }
+.flag-low { background: var(--blue-bg); color: var(--blue-dark); }
+.flag-ok { background: var(--teal-bg); color: var(--teal-dark); }
+
+.grid-2 { display:grid; grid-template-columns: repeat(2,1fr); gap:12px; }
+
+/* tags */
+.tag {
+  display:inline-block; font-size:11px; padding:3px 8px; border-radius:6px; font-weight:500;
+  margin-right:4px;
+}
+.tag-控糖 { background: var(--teal-bg); color: var(--teal-dark); }
+.tag-補鐵 { background: var(--coral-bg); color: var(--coral-dark); }
+.tag-放縱餐 { background: var(--amber-bg); color: var(--amber-dark); }
+
+/* nav */
+.nav {
+  position: fixed; bottom:0; left:0; right:0;
+  background: var(--card); border-top: 0.5px solid var(--border);
+  display:flex; justify-content:center;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.nav-inner { max-width:480px; width:100%; display:grid; grid-template-columns: repeat(5,1fr); }
+.nav-item {
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  background:none; border:none; padding:6px 0; color: var(--text-secondary); font-size:11px;
+}
+.nav-item.active { color: var(--primary); }
+.nav-item i { font-size: 20px; }
+
+/* form rows */
+.form-row { margin-bottom: 12px; }
+.form-row label { display:block; font-size:13px; color:var(--text-secondary); margin-bottom:4px; }
+.form-row input, .form-row select { width:100%; }
+.time-pair { display:flex; gap:8px; align-items:center; }
+
+.section-title { font-size:13px; color:var(--text-secondary); margin: 1.5rem 0 0.5rem; text-transform:none; }
+.divider { border-top: 0.5px solid var(--border); margin: 1rem 0; }
+
+.empty-state { text-align:center; padding: 2rem 1rem; color: var(--text-secondary); }
+.empty-state i { font-size: 32px; margin-bottom: 8px; display:block; }
+
+.banner {
+  background: var(--blue-bg); color: var(--blue-dark); border-radius:8px;
+  padding: 8px 12px; font-size:13px; margin-bottom: 1rem;
+}
+.banner.warning { background: var(--amber-bg); color: var(--amber-dark); }
+
+.checklist-item { display:flex; align-items:center; gap:10px; padding:8px 0; }
+.checklist-item input { width:18px; height:18px; accent-color: var(--primary); }
+.checklist-item.checked label { text-decoration: line-through; color: var(--text-secondary); }
+
+.day-pill {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:50%; font-size:13px;
+  border: 0.5px solid var(--border); background: var(--card); cursor:pointer; margin-right:6px;
+}
+.day-pill.selected { background: var(--primary); color: #001a1e; border-color: var(--primary); font-weight: 500; }
+
+.recipe-item { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom: 0.5px solid var(--border); }
+.recipe-item:last-child { border-bottom:none; }
+.recipe-name { font-size:13px; flex:1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== TODAY PAGE ===== -->
+  <div class="page active" id="page-today">
+    <div class="header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 18 A32 32 0 0 1 82 50" fill="none" stroke="#ff2ec4" stroke-width="9" stroke-linecap="round"/>
+          <path d="M82 50 A32 32 0 0 1 50 82" fill="none" stroke="#ff2ec4" stroke-width="9" stroke-linecap="round"/>
+          <path d="M50 82 A32 32 0 0 1 18 50" fill="none" stroke="#00b8ff" stroke-width="9" stroke-linecap="round"/>
+          <path d="M18 50 A32 32 0 0 1 50 18" fill="none" stroke="#00b8ff" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        <h1>Luna</h1>
+      </div>
+      <span class="date" id="today-date"></span>
+    </div>
+    <p class="stats" id="today-stats"></p>
+    <div id="weather-card-container"></div>
+    <div id="now-card-container"></div>
+    <div id="cheat-banner-container"></div>
+    <div id="today-timeline"></div>
+
+    <button class="full" style="margin-top:1rem;" onclick="toggleAddForm()">
+      <i class="ti ti-plus" aria-hidden="true"></i> 新增今日臨時事項
+    </button>
+    <div class="card" id="add-form" style="display:none; margin-top:8px;">
+      <p class="stats" style="margin-bottom:8px;">這只會影響今天，不會改動每週模板</p>
+      <div class="form-row">
+        <input id="add-title" type="text" placeholder="事項名稱，例如：出門辦事" />
+      </div>
+      <div class="form-row time-pair">
+        <input id="add-start" type="time" value="13:00" />
+        <span>至</span>
+        <input id="add-end" type="time" value="14:00" />
+      </div>
+      <button class="primary full" onclick="addAdHocTask()">加入今日</button>
+      <p id="conflict-msg" class="banner warning" style="display:none; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- ===== SHOPPING PAGE ===== -->
+  <div class="page" id="page-shopping">
+    <div class="header">
+      <h1>本週計劃</h1>
+    </div>
+    <p class="stats" id="shopping-week-label"></p>
+
+    <div class="section-title">本週菜單</div>
+    <p class="stats" style="margin-top:-4px;">不喜歡的菜色可以點「換一個」重新抽選</p>
+    <div id="weekly-menu-preview"></div>
+
+    <div class="btn-row" style="margin: 1rem 0;">
+      <button class="full" onclick="regenerateWeek()">
+        <i class="ti ti-refresh" aria-hidden="true"></i> 整週重新生成
+      </button>
+      <button class="primary full" onclick="confirmMenuAndGenerateList()">
+        <i class="ti ti-check" aria-hidden="true"></i> 確認菜單，生成採購清單
+      </button>
+    </div>
+
+    <div id="shopping-list-section" style="display:none;">
+      <div class="section-title">採購清單</div>
+      <div id="shopping-list"></div>
+    </div>
+  </div>
+
+
+  <!-- ===== CYCLE PAGE ===== -->
+  <div class="page" id="page-cycle">
+    <div class="header">
+      <h1>週期記錄</h1>
+    </div>
+    <p class="stats">點選日期標記經期，或拖選範圍快速標記整段</p>
+    <div id="cycle-calendar"></div>
+    <div id="cycle-summary" class="card" style="margin-top:1rem;"></div>
+  </div>
+
+  <!-- ===== HEALTH PAGE ===== -->
+  <div class="page" id="page-health">
+    <div class="header">
+      <h1>健康趨勢</h1>
+    </div>
+    <p class="stats">數據來自2026/05/30體檢報告 + 後續回診</p>
+    <div class="grid-2" id="health-metric-cards"></div>
+
+    <div class="section-title">體重</div>
+    <div class="card">
+      <div id="weight-latest" style="margin-bottom:8px;"></div>
+      <div class="form-row time-pair">
+        <input id="weight-date" type="date" style="flex:1;" />
+        <input id="weight-value" type="number" step="0.1" placeholder="kg" style="flex:1;" />
+        <button class="primary" onclick="addWeightRecord()">新增</button>
+      </div>
+      <div id="weight-history" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="section-title">新增回診數據</div>
+    <div class="card">
+      <div class="form-row">
+        <label>回診日期</label>
+        <input id="health-date" type="date" />
+      </div>
+      <div class="grid-2">
+        <div class="form-row"><label>A1c (%)</label><input id="health-a1c" type="number" step="0.1" placeholder="6.1" /></div>
+        <div class="form-row"><label>Vitamin D (ng/mL)</label><input id="health-vitd" type="number" step="0.1" placeholder="5.3" /></div>
+        <div class="form-row"><label>Triglycerides (mg/dL)</label><input id="health-trig" type="number" placeholder="280" /></div>
+        <div class="form-row"><label>LDL (mg/dL)</label><input id="health-ldl" type="number" placeholder="126" /></div>
+      </div>
+      <button class="primary full" onclick="addHealthRecord()">儲存</button>
+    </div>
+    <div class="section-title">歷史記錄</div>
+    <div id="health-history"></div>
+  </div>
+
+  <!-- ===== SETTINGS PAGE ===== -->
+  <div class="page" id="page-settings">
+    <div class="header">
+      <h1>設定</h1>
+    </div>
+
+    <div class="section-title">放縱餐日</div>
+    <div class="card">
+      <p class="stats" style="margin-bottom:8px;">選擇一週中的一天作為放縱餐日（外食彈性日）</p>
+      <div id="cheat-day-picker"></div>
+    </div>
+
+    <div class="section-title">用藥清單</div>
+    <div class="card">
+      <p class="stats" style="margin-bottom:8px;">啟用中的藥物會出現在今日視圖；換藥可直接停用舊藥、新增新藥</p>
+      <div id="medication-list"></div>
+      <div class="divider"></div>
+      <div class="form-row">
+        <input id="new-med-name" type="text" placeholder="藥物名稱，例如：魚油" />
+      </div>
+      <div class="form-row time-pair">
+        <input id="new-med-time" type="time" value="13:00" style="flex:1;" />
+        <label style="display:flex; align-items:center; gap:4px; font-size:13px; white-space:nowrap;">
+          <input id="new-med-withmeal" type="checkbox" style="width:16px; height:16px;" checked />隨餐服用
+        </label>
+      </div>
+      <button class="primary full" onclick="addMedication()"><i class="ti ti-plus" aria-hidden="true"></i> 新增藥物</button>
+    </div>
+
+    <div class="section-title">運動提醒時間</div>
+    <div class="card">
+      <div class="form-row">
+        <label>運動提醒時間</label>
+        <input id="set-sport-time" type="time" />
+      </div>
+      <button class="primary full" onclick="saveScheduleSettings()">儲存設定</button>
+    </div>
+
+    <div class="section-title">每週飲食規則</div>
+    <div class="card">
+      <div class="form-row">
+        <label>補鐵餐最低次數 / 週</label>
+        <input id="set-iron-min" type="number" min="0" max="14" />
+      </div>
+      <button class="primary full" onclick="saveRuleSettings()">儲存規則並重新生成本週菜單</button>
+    </div>
+
+    <div class="section-title">食材庫</div>
+    <div class="card">
+      <p class="stats">共 <span id="ingredient-count"></span> 種食材</p>
+      <div id="ingredient-list" style="margin-top:8px;"></div>
+      <div class="divider"></div>
+      <div class="form-row">
+        <input id="new-ing-name" type="text" placeholder="食材名稱" />
+      </div>
+      <div class="grid-2">
+        <div class="form-row">
+          <select id="new-ing-category">
+            <option value="蛋白質">蛋白質</option>
+            <option value="蔬菜">蔬菜</option>
+            <option value="澱粉">澱粉</option>
+            <option value="調味">調味</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <select id="new-ing-store">
+            <option value="Costco">Costco</option>
+            <option value="TJ">Trader Joe's</option>
+            <option value="Asian">Bellevue Asian Family Market</option>
+            <option value="任意">任意超市</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary full" onclick="addIngredient()"><i class="ti ti-plus" aria-hidden="true"></i> 新增食材</button>
+    </div>
+
+    <div class="section-title">菜色庫</div>
+    <div class="card">
+      <p class="stats">共 <span id="recipe-count"></span> 個菜色</p>
+      <div id="recipe-list" style="margin-top:8px;"></div>
+      <div class="divider"></div>
+      <p class="stats" style="margin-bottom:8px;">新增菜色</p>
+      <div class="form-row">
+        <input id="new-recipe-name" type="text" placeholder="菜色名稱，例如：清炒羊肉片 + 炒時蔬 + 五穀飯1/2碗" />
+      </div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>餐型</label>
+          <select id="new-recipe-mealtype">
+            <option value="first">第一餐</option>
+            <option value="second">第二餐</option>
+            <option value="either">皆可</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>標籤</label>
+          <select id="new-recipe-tags" multiple style="height:72px;">
+            <option value="控糖">控糖</option>
+            <option value="補鐵">補鐵</option>
+            <option value="放縱餐">放縱餐</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>食材（可多選）</label>
+        <div id="new-recipe-ingredients" style="max-height:200px; overflow-y:auto; border:0.5px solid var(--border); border-radius:8px; padding:8px;"></div>
+      </div>
+      <div class="form-row">
+        <input id="new-recipe-note" type="text" placeholder="備註（選填），例如：先菜後肉最後飯" />
+      </div>
+      <button class="primary full" onclick="addRecipe()"><i class="ti ti-plus" aria-hidden="true"></i> 新增菜色</button>
+    </div>
+
+    <div class="section-title">App 安裝</div>
+    <div class="card">
+      <p style="font-size:13px; margin:0 0 8px;">將此頁面加入主畫面，可獲得全螢幕體驗與通知提醒：</p>
+      <p style="font-size:13px; color:var(--text-secondary); margin:0;">
+        Safari → 分享按鈕 <i class="ti ti-share" aria-hidden="true"></i> → 加入主畫面
+      </p>
+      <button class="full" style="margin-top:8px;" onclick="requestNotificationPermission()">
+        <i class="ti ti-bell" aria-hidden="true"></i> 啟用通知提醒
+      </button>
+      <p id="notif-status" class="stats" style="margin-top:8px;"></p>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-item active" data-page="today" onclick="switchPage('today')">
+      <i class="ti ti-home" aria-hidden="true"></i><span>今日</span>
+    </button>
+    <button class="nav-item" data-page="shopping" onclick="switchPage('shopping')">
+      <i class="ti ti-shopping-cart" aria-hidden="true"></i><span>採購</span>
+    </button>
+    <button class="nav-item" data-page="cycle" onclick="switchPage('cycle')">
+      <i class="ti ti-calendar" aria-hidden="true"></i><span>週期</span>
+    </button>
+    <button class="nav-item" data-page="health" onclick="switchPage('health')">
+      <i class="ti ti-chart-line" aria-hidden="true"></i><span>健康</span>
+    </button>
+    <button class="nav-item" data-page="settings" onclick="switchPage('settings')">
+      <i class="ti ti-settings" aria-hidden="true"></i><span>設定</span>
+    </button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
